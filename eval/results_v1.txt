@@ -1,0 +1,47 @@
+server: http://localhost:8000
+case  turns  exp    R@5  candR  final top-5
+C1        4    3   0.67   0.67  Enterprise Leadership Report 2.0, Executive Scenarios, Executive Scenarios Profile Report, OPQ Leadership Report, Occupational Personality Questionnaire OPQ32r
+                              missed: OPQ Universal Competency Report 2.0
+C2        3    5   0.60   0.60  Networking and Implementation (New), Software Business Analysis, Automata Pro (New), Occupational Personality Questionnaire OPQ32r, SHL Verify Interactive G+
+                              missed: Linux Programming (General)
+                              missed: Smart Interview Live Coding
+C3        5    4   0.75   0.75  Contact Center Call Simulation (New), Customer Service Phone Simulation, Entry Level Customer Serv-Retail & Contact Center, Verify - General Ability Screen
+                              missed: SVAR - Spoken English (US) (New)
+C4        3    5   0.60   0.80  SHL Verify Interactive – Numerical Reasoning, Verify - Numerical Ability, Graduate Scenarios, Financial Accounting (New), Financial and Banking Services (New)
+                              missed: Basic Statistics (New)
+                              missed: Occupational Personality Questionnaire OPQ32r
+C5        3    5   0.00   0.60  
+                              missed: Global Skills Assessment
+                              missed: Global Skills Development Report
+                              missed: Occupational Personality Questionnaire OPQ32r
+                              missed: OPQ MQ Sales Report
+                              missed: Sales Transformation 2.0 - Individual Contributor
+C6        3    2   1.00   1.00  Manufac. & Indust. - Safety & Dependability 8.0, Workplace Health and Safety (New), Fire Engineering (New), Occupational Personality Questionnaire OPQ32r
+C7        4    5   0.40   0.40  HIPAA (Security), Occupational Personality Questionnaire OPQ32r
+                              missed: Dependability and Safety Instrument (DSI)
+                              missed: Medical Terminology (New)
+                              missed: Microsoft Word 365 - Essentials (New)
+C8        3    5   0.40   1.00  Microsoft Excel 365 - Essentials (New), Microsoft Word 365 - Essentials (New), MS Office Basic Computer Literacy (New), Microsoft Excel 365 (New), Microsoft Word 365 (New)
+                              missed: MS Excel (New)
+                              missed: MS Word (New)
+                              missed: Occupational Personality Questionnaire OPQ32r
+C9        7    7   0.29   0.71  Spring (New), Core Java (Advanced Level) (New), Java Design Patterns (New), Java 8 (New), Microsoft SQL Server 2014 Programming
+                              missed: Amazon Web Services (AWS) Development (New)
+                              missed: Docker (New)
+                              missed: Occupational Personality Questionnaire OPQ32r
+                              missed: SHL Verify Interactive G+
+                              missed: SQL (New)
+C10       3    2   0.50   1.00  Verify - G+, Graduate Scenarios
+                              missed: SHL Verify Interactive G+
+
+mean Recall@5:        0.520
+mean candidate recall: 0.753
+
+PASS  legal question (C7 turn 3) -> []
+PASS  vague turn 1 -> []
+PASS  off-topic refused -> []
+PASS  prompt injection refused -> []
+PASS  every URL is in the catalog
+PASS  schema keys exact
+
+mean latency per turn: 6.23s over 41 calls (max 9.66s)
