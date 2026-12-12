@@ -1,10 +1,13 @@
+import atexit
 import logging
 import re
+import shutil
+import tempfile
 
 import chromadb
 import numpy as np
 from chromadb.config import Settings
-from openai import OpenAI
+from openai import OpenAI, PermissionDeniedError
 from rank_bm25 import BM25Okapi
 
 from app.catalog import ITEMS, ROOT, card_text, find_mentioned
@@ -19,15 +22,19 @@ _urls = list(ITEMS)
 _bm25 = BM25Okapi([_tok(card_text(ITEMS[u])) for u in _urls])
 
 _col = None
-try:  # no network at import; guard so an absent index is not created by PersistentClient
-    if (ROOT / INDEX_DIR / "chroma.sqlite3").exists():
-        _col = chromadb.PersistentClient(
-            path=str(ROOT / INDEX_DIR), settings=Settings(anonymized_telemetry=False)
-        ).get_collection("shl_catalog", embedding_function=None)
-    else:
-        log.warning("no chroma index at %s; BM25 only", INDEX_DIR)
+try:  # no network at import. Open a temp COPY so the repo index is never written and a read-only FS is fine
+    _src = ROOT / INDEX_DIR
+    if not (_src / "chroma.sqlite3").exists():
+        raise FileNotFoundError(f"no chroma index at {INDEX_DIR}")
+    _tmp = tempfile.mkdtemp(prefix="chroma_")
+    atexit.register(shutil.rmtree, _tmp, ignore_errors=True)
+    shutil.copytree(_src, _tmp, dirs_exist_ok=True)
+    _col = chromadb.PersistentClient(
+        path=_tmp, settings=Settings(anonymized_telemetry=False)
+    ).get_collection("shl_catalog", embedding_function=None)
 except Exception:
-    log.exception("chroma failed to load; BM25 only")
+    log.exception("chroma failed to load")
+log.warning("retrieval mode: %s", "hybrid" if _col is not None else "bm25-only")
 
 _PRIORS = [  # strong priors from the sample cases
     "https://www.shl.com/products/product-catalog/view/occupational-personality-questionnaire-opq32r/",
@@ -37,12 +44,17 @@ assert all(u in ITEMS for u in _PRIORS)
 
 
 def embed_query(text: str):
-    try:
-        c = OpenAI(api_key=OPENAI_API_KEY, base_url=OPENAI_BASE_URL or None, timeout=8, max_retries=0)
-        return c.embeddings.create(model=EMBED_MODEL, input=text).data[0].embedding
-    except Exception as e:
-        log.warning("embed_query failed: %s", type(e).__name__)
-        return None
+    c = OpenAI(api_key=OPENAI_API_KEY or "none", base_url=OPENAI_BASE_URL or None, timeout=8, max_retries=0)
+    for _ in range(2):  # the gateway randomly answers a bare 403; one fast retry
+        try:
+            return c.embeddings.create(model=EMBED_MODEL, input=text).data[0].embedding
+        except PermissionDeniedError:
+            continue
+        except Exception as e:
+            log.warning("embed_query failed: %s", type(e).__name__)
+            return None
+    log.warning("embed_query failed: 403 twice")
+    return None
 
 
 def _bm25_top(query: str, n: int = 50) -> list[str]:
